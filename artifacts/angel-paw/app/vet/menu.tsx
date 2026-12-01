@@ -112,6 +112,13 @@ export default function VetMenuScreen() {
       onPress: () => router.push("/vet/report"),
     },
     {
+      icon: "lock",
+      title: "Alterar senha",
+      subtitle: "Atualizar acesso",
+      color: colors.primary,
+      onPress: () => router.push("/vet/change-password"),
+    },
+    {
       icon: "log-out",
       title: "Sair",
       subtitle: "Encerrar sessão",

@@ -67,6 +67,7 @@ interface AppContextValue {
   ) => Promise<ResultadoCadastroMedico>;
   loginMedico: (id: string, senha: string) => Promise<ResultadoLoginMedico>;
   logoutMedico: () => void;
+  alterarSenhaMedico: (senhaAtual: string, novaSenha: string) => Promise<ResultadoAlterarSenhaMedico>;
   definirDisponibilidadeMedico: (disponibilidade: DisponibilidadeMedico) => Promise<void>;
   criarPrimeiroAdmin: (nome: string, senha: string) => Promise<ResultadoCriarAdmin>;
   criarAdmin: (nome: string, senha: string) => Promise<ResultadoCriarAdmin>;
@@ -111,6 +112,11 @@ export type ResultadoLoginMedico =
   | { status: "invalido" }
   | { status: "pendente" }
   | { status: "rejeitado" };
+
+export type ResultadoAlterarSenhaMedico =
+  | { status: "ok" }
+  | { status: "sem_sessao" }
+  | { status: "senha_atual_incorreta" };
 
 export type ResultadoCriarAdmin =
   | { status: "ok"; id: string }
@@ -229,6 +235,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logoutMedico = useCallback(() => {
     setCurrentVetId(null);
   }, []);
+
+  const alterarSenhaMedico = useCallback(
+    async (senhaAtual: string, novaSenha: string): Promise<ResultadoAlterarSenhaMedico> => {
+      if (!currentVetId) return { status: "sem_sessao" };
+      const medico = medicos[currentVetId];
+      if (!medico) return { status: "sem_sessao" };
+      if (medico.senha !== hashSenha(senhaAtual)) {
+        return { status: "senha_atual_incorreta" };
+      }
+
+      const novos = {
+        ...medicos,
+        [currentVetId]: { ...medico, senha: hashSenha(novaSenha) },
+      };
+      setMedicos(novos);
+      await salvarMedicos(novos);
+      return { status: "ok" };
+    },
+    [currentVetId, medicos]
+  );
 
   const definirDisponibilidadeMedico = useCallback(
     async (disponibilidade: DisponibilidadeMedico) => {
@@ -581,6 +607,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         cadastrarMedico,
         loginMedico,
         logoutMedico,
+        alterarSenhaMedico,
         definirDisponibilidadeMedico,
         criarPrimeiroAdmin,
         criarAdmin,
