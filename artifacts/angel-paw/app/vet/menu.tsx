@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
+  ScrollView,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -121,7 +122,11 @@ export default function VetMenuScreen() {
   const linhas = chunk(menuItems, 2);
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <ScrollView
+      style={[styles.root, { backgroundColor: colors.background }]}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 24 }]}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={[styles.header, { paddingTop: topPad + 12, backgroundColor: colors.secondary }]}>
         <View style={styles.headerInfo}>
           <Text style={[styles.greeting, { color: colors.mutedForeground }]}>Bem-vindo(a),</Text>
@@ -185,7 +190,7 @@ export default function VetMenuScreen() {
         </View>
       </View>
 
-      <View style={[styles.content, { paddingBottom: botPad + 16 }]}>
+      <View style={styles.content}>
         <View style={styles.gridWrap}>
           {linhas.map((linha, i) => (
             <View key={i} style={styles.gridRow}>
@@ -197,12 +202,13 @@ export default function VetMenuScreen() {
           ))}
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -255,14 +261,14 @@ const styles = StyleSheet.create({
   statNumber: { fontFamily: "Poppins_700Bold", fontSize: 22 },
   statLabel: { fontFamily: "Poppins_400Regular", fontSize: 11, marginTop: 2 },
   statDivider: { width: 1, marginHorizontal: 8 },
-  content: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
-  gridWrap: { flex: 1, gap: 12 },
-  gridRow: { flex: 1, flexDirection: "row", gap: 14 },
+  content: { paddingHorizontal: 20, paddingTop: 16 },
+  gridWrap: { gap: 12 },
+  gridRow: { flexDirection: "row", alignItems: "stretch", gap: 14 },
   gridSpacer: { flex: 1 },
   menuCard: {
-    flex: 1,
-    gap: 6,
-    justifyContent: "center",
+    minHeight: 136,
+    gap: 8,
+    justifyContent: "flex-start",
   },
   menuIcon: {
     width: 40,
